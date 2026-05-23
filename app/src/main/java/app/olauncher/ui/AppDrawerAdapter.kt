@@ -170,11 +170,16 @@ class AppDrawerAdapter(
     }
 
     private fun appLabelMatches(appLabel: String, charSearch: CharSequence): Boolean {
-        return (appLabel.contains(charSearch.trim(), true) or
-                Normalizer.normalize(appLabel, Normalizer.Form.NFD)
-                    .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
-                    .replace(Regex("[-_+,. ]"), "")
-                    .contains(charSearch, true))
+        return appLabel.contains(charSearch.trim(), true) ||
+                normalizeForSearch(appLabel).contains(normalizeForSearch(charSearch.toString()), true)
+    }
+
+    // NFKD decomposes Hangul syllables (and compatibility jamos) into conjoining jamos so that
+    // searches with partial syllables (e.g. "서" matching "설정") work while a Korean IME is composing.
+    private fun normalizeForSearch(text: String): String {
+        return Normalizer.normalize(text, Normalizer.Form.NFKD)
+            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
+            .replace(Regex("[-_+,. ]"), "")
     }
 
     fun setAppList(appsList: MutableList<AppModel>) {
